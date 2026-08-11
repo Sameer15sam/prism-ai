@@ -49,3 +49,10 @@ CONTEXT.md
 
 # uv
 uv.lock
+
+# Test and temporary outputs
+*.xlsx
+backend/_*.json
+backend/_*.xlsx
+backend/api/_*.xlsx
+scratch/

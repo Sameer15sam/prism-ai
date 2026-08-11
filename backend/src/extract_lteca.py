@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_ca_deterministic import parse_asn1, get_field, get_scalar, get_block, get_all_fields
+from band_utils import sort_components_by_band
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -264,6 +265,7 @@ def extract_lteca(log_text):
 
     for ci, combo in enumerate(base_combos):
         components = [_format_component(c, band_mod) for c in combo]
+        sort_components_by_band(components)
         bcs_raw = ext_bcs.get(ci)
         bcs = _decode_bcs(bcs_raw)
         entry = OrderedDict()
@@ -273,6 +275,7 @@ def extract_lteca(log_text):
 
     for combo in add_combos:
         components = [_format_component(c, band_mod) for c in combo]
+        sort_components_by_band(components)
         entry = OrderedDict()
         entry['components'] = components
         entry['bcs'] = {"type": "single", "value": 0}

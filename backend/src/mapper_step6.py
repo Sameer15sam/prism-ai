@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from extract_ca_deterministic import (
     parse_list_entries, get_scalar, get_block, get_bare_values
 )
+from band_utils import sort_components_by_band
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -266,14 +267,6 @@ def run(sample_name, project_root=None):
                 components.append(build_component(step5_comp, dl, ul))
 
             if switch_variant and band_pairs:
-                # UTS band-pair handling (verified against golden for
-                # Sample3): both components named by a switch pair's
-                # bandIndexUL1-r16/bandIndexUL2-r16 (positions into the UTS
-                # combo's OWN original bandList) get 'ulTxSwitch': True on
-                # the switch-variant row only. The default/table row no
-                # longer needs a floored-mimoUl override: it now comes from
-                # the dropped base combo's own natural (already-unswitched)
-                # resolution, which golden confirms is already correct as-is.
                 for pair in band_pairs:
                     for key_name in ('bandIndexUL1-r16', 'bandIndexUL2-r16'):
                         band_pos_1based = pair.get(key_name)
@@ -286,6 +279,8 @@ def run(sample_name, project_root=None):
                         if out_pos >= len(components):
                             continue
                         components[out_pos]['ulTxSwitch'] = True
+
+            sort_components_by_band(components)
 
             row = OrderedDict()
             row['components'] = components

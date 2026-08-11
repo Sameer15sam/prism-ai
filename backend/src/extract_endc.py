@@ -18,6 +18,7 @@ from mapper_step6 import (
     plist, parse_per_cc, parse_set, parse_combination, apply_ch90,
     wrap_single, wrap_bw, wrap_mod, build_component,
 )
+from band_utils import sort_components_by_band
 
 PROJECT = Path(__file__).resolve().parent.parent
 
@@ -158,23 +159,8 @@ def extract_endc(log_text):
         else:
             nr_comps_resolved = nr_comps_raw
 
-        # Component ordering: reverse, UL-bearing first within same-band group
-        def reorder(comps):
-            rev = list(reversed(comps))
-            result = []
-            i = 0
-            while i < len(rev):
-                j = i + 1
-                while j < len(rev) and rev[j]['band'] == rev[i]['band']:
-                    j += 1
-                group = rev[i:j]
-                group.sort(key=lambda c: (0 if 'bwClassUl' in c else 1))
-                result.extend(group)
-                i = j
-            return result
-
-        lte_comps = reorder(lte_comps_raw)
-        nr_comps = reorder(nr_comps_resolved)
+        lte_comps = sort_components_by_band(lte_comps_raw)
+        nr_comps = sort_components_by_band(nr_comps_resolved)
 
         # BCS
         bcs_nr_raw = get_scalar(entry, 'supportedBandwidthCombinationSet')

@@ -174,3 +174,21 @@ def endpoint_compare(sample: str):
     if result is None:
         raise HTTPException(status_code=404, detail=f"No output file for {sample}")
     return result
+
+
+from fastapi.responses import Response
+from typing import Dict, Any
+
+@app.post("/export/excel")
+async def export_excel_endpoint(comparison_data: Dict[str, Any]):
+    try:
+        from export_excel import generate_excel_report, make_export_filename
+        excel_bytes = generate_excel_report(comparison_data)
+        filename = make_export_filename()
+        return Response(
+            content=excel_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            headers={"Content-Disposition": f"attachment; filename={filename}"}
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Excel generation failed: {e}")

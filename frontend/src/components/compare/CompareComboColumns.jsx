@@ -1,19 +1,60 @@
+import { useState, useMemo } from 'react'
+
 function ColumnList({ label, items, tint }) {
   const tints = {
     neutral: 'border-slate-200 bg-slate-50',
     red: 'border-red-200 bg-red-50',
     green: 'border-green-200 bg-green-50',
   }
+  
+  const [filter, setFilter] = useState('')
+  const [limit, setLimit] = useState(50)
+
+  const filteredItems = useMemo(() => {
+    if (!filter) return items
+    const lower = filter.toLowerCase()
+    return items.filter(i => String(i).toLowerCase().includes(lower))
+  }, [items, filter])
+
+  const visibleItems = filteredItems.slice(0, limit)
+  const hasMore = filteredItems.length > limit
+
   return (
-    <div className={`flex-1 min-w-0 border rounded-md p-3 ${tints[tint]}`}>
-      <div className="text-xs font-semibold text-slate-600 mb-2">{label} ({items.length})</div>
-      {items.length === 0 ? (
+    <div className={`flex-1 min-w-0 border rounded-md p-3 flex flex-col ${tints[tint]}`}>
+      <div className="flex justify-between items-center mb-2">
+        <div className="text-xs font-semibold text-slate-600">{label} ({filteredItems.length}{filteredItems.length !== items.length ? ` / ${items.length}` : ''})</div>
+      </div>
+      
+      {items.length > 0 && (
+        <input 
+          type="text" 
+          placeholder="Filter..." 
+          value={filter}
+          onChange={e => {
+            setFilter(e.target.value)
+            setLimit(50)
+          }}
+          className="mb-2 px-2 py-1 text-xs border border-slate-300 rounded focus:outline-none focus:border-slate-400"
+        />
+      )}
+
+      {filteredItems.length === 0 ? (
         <div className="text-xs text-slate-400">None</div>
       ) : (
-        <ul className="text-xs font-mono text-slate-700 space-y-1 max-h-64 overflow-y-auto">
-          {items.map((item) => (
+        <ul className="text-xs font-mono text-slate-700 space-y-1 overflow-y-auto" style={{ maxHeight: '16rem' }}>
+          {visibleItems.map((item) => (
             <li key={item} className="break-all">{item}</li>
           ))}
+          {hasMore && (
+            <li className="pt-2 pb-1 flex justify-center">
+              <button 
+                onClick={() => setLimit(prev => prev + 50)}
+                className="text-xs font-medium text-blue-600 hover:text-blue-800 underline"
+              >
+                Show {Math.min(50, filteredItems.length - limit)} more
+              </button>
+            </li>
+          )}
         </ul>
       )}
     </div>
